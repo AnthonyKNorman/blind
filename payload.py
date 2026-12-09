@@ -44,7 +44,6 @@ device_payload = {
       "p": "sensor",
       "unique_id": "",
       "name":"IP Address",
-      "device_class": "power",
       "state_topic": ""
     },
     "version": {

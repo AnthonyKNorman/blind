@@ -290,8 +290,19 @@ def publish_ip():
     ip_addr = wlan.ipconfig('addr4')[0]
     byte_state_topic = bytearray()
     byte_state_topic.extend(ip_state_topic)
-    client.publish(byte_state_topic, str(ip))
+    client.publish(byte_state_topic, str(ip_addr))
     
+def publish_version():
+    # Send the latest software version
+    # get the current version (stored in version.json)
+    if 'version.json' in os.listdir():    
+        with open('version.json') as f:
+            current_version = int(json.load(f)['version'])
+        print(f"Current device firmware version is '{current_version}'")
+    byte_state_topic = bytearray()
+    byte_state_topic.extend(version_state_topic)
+    client.publish(byte_state_topic, str(current_version))    
+        
 #**************************************
 #   LED Management
 #**************************************    
@@ -326,15 +337,7 @@ except OSError as e:
   
 client.publish(device_topic, device_payload_dump)
 
-# Send the latest software version
-# get the current version (stored in version.json)
-if 'version.json' in os.listdir():    
-    with open('version.json') as f:
-        current_version = int(json.load(f)['version'])
-    print(f"Current device firmware version is '{current_version}'")
-byte_state_topic = bytearray()
-byte_state_topic.extend(version_state_topic)
-client.publish(byte_state_topic, str(current_version))
+publish_version()
 
 # flash the led five times to show connection
 for i in range (10):
@@ -364,6 +367,7 @@ client.publish(byte_state_topic, str(closed_position))
 update_endstop_state()
 
 publish_wifi_strength()
+publish_ip()
 
 
 # home the blind and set the flags
@@ -385,6 +389,8 @@ while True:
   if (time.time() - last_message) > message_interval:
     # send the wifi strength  
     publish_wifi_strength()
+    publish_ip()
+    publish_version()
     # send the device topic to ensure continuity
     client.publish(device_topic, device_payload_dump)
         
