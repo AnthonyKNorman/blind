@@ -83,6 +83,7 @@ device_payload["cmps"]["strength"]["unique_id"] = uid_str + "af"
 strength_state_topic = "blind/" + uid_str + "/strength/state"
 device_payload["cmps"]["strength"]["state_topic"] = strength_state_topic
 
+
 # OTA Version
 device_payload["cmps"]["version"]["unique_id"] = uid_str + "ag"
 version_state_topic = "blind/" + uid_str + "/version/state"
@@ -92,6 +93,11 @@ device_payload["cmps"]["version"]["state_topic"] = version_state_topic
 device_payload["cmps"]["reset"]["unique_id"] = uid_str + "ah"
 reset_cmd_topic = "blind/" + uid_str + "/reset/cmd"
 device_payload["cmps"]["reset"]["command_topic"] = reset_cmd_topic
+
+# IP Address
+device_payload["cmps"]["ip"]["unique_id"] = uid_str + "ai"
+ip_state_topic = "blind/" + uid_str + "/ip/state"
+device_payload["cmps"]["ip"]["state_topic"] = ip_state_topic
 
 device_payload_dump = json.dumps(device_payload)
 
@@ -279,6 +285,12 @@ def publish_wifi_strength():
     byte_state_topic = bytearray()
     byte_state_topic.extend(strength_state_topic)
     client.publish(byte_state_topic, str(strength))
+    
+def publish_ip():
+    ip_addr = wlan.ipconfig('addr4')[0]
+    byte_state_topic = bytearray()
+    byte_state_topic.extend(ip_state_topic)
+    client.publish(byte_state_topic, str(ip))
     
 #**************************************
 #   LED Management
